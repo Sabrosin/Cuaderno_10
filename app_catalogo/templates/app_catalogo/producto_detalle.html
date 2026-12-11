@@ -1,0 +1,78 @@
+
+{% extends 'base.html' %}
+
+{% block titulo %}{{ producto.nombre }}{% endblock %}
+
+{% block contenido %}
+
+<div class="row g-4">
+
+    <div class="col-md-5">
+
+        {% if producto.imagen %}
+
+        <img
+        src="{{ producto.imagen.url }}"
+        class="img-fluid rounded"
+        alt="{{ producto.nombre }}"
+        >
+
+        {% else %}
+
+        <div class="sin-imagen rounded">
+        Sin imagen disponible
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="col-md-7">
+
+        <h1 class="h3">{{ producto.nombre }}</h1>
+
+        <p class="text-muted">
+        Categoría: {{ producto.categoria.nombre }}
+        </p>
+
+        <p>{{ producto.descripcion }}</p>
+
+        <h3 class="text-success">
+        ${{ producto.precio|floatformat:0 }}
+        </h3>
+
+        <p>
+        <strong>Unidades disponibles:</strong>
+        {{ producto.stock }}
+        </p>
+
+        {% if producto.stock > 0 %}
+
+        <span class="badge text-bg-success">
+        Disponible
+        </span>
+
+        {% else %}
+
+        <span class="badge text-bg-danger">
+        Agotado
+        </span>
+
+        {% endif %}
+
+        <div class="mt-4">
+
+        <a
+            class="btn btn-outline-success"
+            href="{% url 'lista_productos' %}"
+        >
+            Volver al catálogo
+        </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

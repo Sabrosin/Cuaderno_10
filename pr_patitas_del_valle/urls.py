@@ -21,6 +21,8 @@ urlpatterns = [
 
     # Aplicación de usuarios
     path('usuarios/', include('app_usuarios.urls')),
+    
+    path('catalogo/', include('app_catalogo.urls')),
 
 ]
 

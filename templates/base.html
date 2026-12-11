@@ -48,18 +48,48 @@
             <!-- Contenedor colapsable de los enlaces -->
             <div class="collapse navbar-collapse" id="menu">
 
-                <!-- Enlaces del lado izquierdo -->
+                <!-- ------------------------------------------------------- -->
+                <!-- MENÚ IZQUIERDO: Navegación principal y herramientas     -->
+                <!-- ------------------------------------------------------- -->
                 <ul class="navbar-nav me-auto">
+
+                    <!-- Enlace a la página de inicio -->
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'inicio' %}">
                             Inicio
                         </a>
                     </li>
+
+                    <!-- Enlace al catálogo de productos -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'lista_productos' %}">
+                            Productos
+                        </a>
+                    </li>
+
+                    <!-- Enlace al catálogo de servicios -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'lista_servicios' %}">
+                            Servicios
+                        </a>
+                    </li>
+
+                    <!-- Enlace exclusivo para administradores (superusuarios) -->
+                    {% if user.is_authenticated and user.is_superuser %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'inicializar' %}">
+                                Cargar datos de ejemplo
+                            </a>
+                        </li>
+                    {% endif %}
+
                     {# Espacio reservado para enlaces adicionales a la izquierda #}
                     {% block menu_izquierda %}{% endblock %}
                 </ul>
 
-                <!-- Enlaces de usuario y carrito del lado derecho -->
+                <!-- ------------------------------------------------------- -->
+                <!-- MENÚ DERECHO: Carrito y sesión de usuario               -->
+                <!-- ------------------------------------------------------- -->
                 <ul class="navbar-nav ms-auto align-items-lg-center">
 
                     {# Espacio reservado para el icono del carrito #}
@@ -69,13 +99,12 @@
                     {% block menu_derecha %}{% endblock %}
 
                     {% if user.is_authenticated %}
-                        <!-- Perfil del usuario autenticado -->
+                        <!-- Perfil del usuario con sesión iniciada -->
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'inicio' %}">
                                 👤 {{ user.first_name|default:user.username }}
                             </a>
                         </li>
-                        
 
                         <!-- Formulario seguro (POST) para cerrar sesión -->
                         <li class="nav-item">
@@ -87,13 +116,14 @@
                             </form>
                         </li>
                     {% else %}
-                        <!-- Opciones para visitantes no autenticados -->
+                        <!-- Enlace para iniciar sesión (visitantes) -->
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'login' %}">
                                 Ingresar
                             </a>
                         </li>
 
+                        <!-- Botón para registrar nueva cuenta (visitantes) -->
                         <li class="nav-item">
                             <a class="btn btn-sm btn-light ms-lg-2" href="{% url 'registro' %}">
                                 Crear cuenta
@@ -143,6 +173,9 @@
         Patitas del Valle · Cali, Valle del Cauca · {% now "Y" %}
     </footer>
 
+    <!-- =================================================================== -->
+    <!-- SCRIPTS JAVASCRIPT                                                  -->
+    <!-- =================================================================== -->
     <!-- Scripts de Bootstrap 5.3.3 (incluye Popper) cargados de forma local -->
     <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
 
