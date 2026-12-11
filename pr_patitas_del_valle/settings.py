@@ -1,6 +1,7 @@
 
 
 from pathlib import Path
+from django.contrib.messages import constants as mensajes
 
 
 
@@ -19,6 +20,8 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    'jazzmin',
+    
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -32,6 +35,8 @@ INSTALLED_APPS = [
     'app_pedidos',
     'app_usuarios',
 ]
+
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -117,3 +122,23 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+JAZZMIN_SETTINGS = {
+    "site_title": "Patitas del Valle",
+    "site_header": "Patitas del Valle",
+    "site_brand": "Patitas del Valle",
+    "welcome_sign": "Panel de gestión de la tienda",
+    "copyright": "Patitas del Valle · Cali",
+    "show_ui_builder": True,
+    "navigation_expanded": True,
+}
+
+MESSAGE_TAGS = {
+    mensajes.ERROR: "danger",
+}
+
+# Dirección de inicio de sesión.
+LOGIN_URL = "/usuarios/login/"
+
+# Duración de la sesión: 7 días.
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 7

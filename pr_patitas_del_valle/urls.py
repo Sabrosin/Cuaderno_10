@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 
 from . import views
 
@@ -11,7 +11,6 @@ admin.site.site_header = "Patitas del Valle · Administración"
 admin.site.site_title = "Patitas del Valle"
 admin.site.index_title = "Panel de gestión"
 
-
 urlpatterns = [
 
     # Panel de administración
@@ -19,6 +18,9 @@ urlpatterns = [
 
     # Página principal
     path('', views.inicio, name='inicio'),
+
+    # Aplicación de usuarios
+    path('usuarios/', include('app_usuarios.urls')),
 
 ]
 

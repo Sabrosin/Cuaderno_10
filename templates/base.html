@@ -3,34 +3,36 @@
 <html lang="es">
 
 <head>
+    <!-- Configuración básica de codificación y diseño responsivo -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
+    <!-- Título dinámico de la pestaña -->
     <title>
-        {% block titulo %}Inicio{% endblock %} | Patitas del Valle . CALI
+        {% block titulo %}Inicio{% endblock %} | Patitas del Valle · CALI
     </title>
 
-    <!-- Bootstrap -->
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
+    <!-- Estilos de Bootstrap 5.3.3 cargados de forma local -->
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
 
-    <!-- Estilos propios -->
+    <!-- Hoja de estilos personalizada del proyecto -->
     <link href="{% static 'css/patitas.css' %}" rel="stylesheet">
 </head>
 
-<body>
+<body class="d-flex flex-column min-vh-100">
 
-    <!-- Barra de navegación -->
+    <!-- =================================================================== -->
+    <!-- BARRA DE NAVEGACIÓN PRINCIPAL                                       -->
+    <!-- =================================================================== -->
     <nav class="navbar navbar-expand-lg navbar-dark barra-patitas">
-
         <div class="container">
 
-            <a class="navbar-brand" href="{% url 'inicio' %}">
+            <!-- Logotipo y nombre de la marca -->
+            <a class="navbar-brand fw-bold" href="{% url 'inicio' %}">
                 🐾 Patitas del Valle
             </a>
 
+            <!-- Botón hamburguesa para pantallas móviles -->
             <button
                 class="navbar-toggler"
                 type="button"
@@ -43,72 +45,109 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
 
+            <!-- Contenedor colapsable de los enlaces -->
             <div class="collapse navbar-collapse" id="menu">
 
+                <!-- Enlaces del lado izquierdo -->
                 <ul class="navbar-nav me-auto">
-
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'inicio' %}">
                             Inicio
                         </a>
                     </li>
-
-                    {# menu-izquierda #}
-
+                    {# Espacio reservado para enlaces adicionales a la izquierda #}
+                    {% block menu_izquierda %}{% endblock %}
                 </ul>
 
+                <!-- Enlaces de usuario y carrito del lado derecho -->
                 <ul class="navbar-nav ms-auto align-items-lg-center">
 
-                    {# menu-carrito #}
+                    {# Espacio reservado para el icono del carrito #}
+                    {% block menu_carrito %}{% endblock %}
 
-                    {# menu-derecha #}
+                    {# Espacio reservado para enlaces adicionales a la derecha #}
+                    {% block menu_derecha %}{% endblock %}
+
+                    {% if user.is_authenticated %}
+                        <!-- Perfil del usuario autenticado -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'inicio' %}">
+                                👤 {{ user.first_name|default:user.username }}
+                            </a>
+                        </li>
+
+                        <!-- Formulario seguro (POST) para cerrar sesión -->
+                        <li class="nav-item">
+                            <form method="post" action="{% url 'logout' %}" class="d-inline">
+                                {% csrf_token %}
+                                <button class="btn btn-sm btn-outline-light ms-lg-2" type="submit">
+                                    Cerrar sesión
+                                </button>
+                            </form>
+                        </li>
+                    {% else %}
+                        <!-- Opciones para visitantes no autenticados -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'login' %}">
+                                Ingresar
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="btn btn-sm btn-light ms-lg-2" href="{% url 'registro' %}">
+                                Crear cuenta
+                            </a>
+                        </li>
+                    {% endif %}
 
                 </ul>
 
             </div>
-
         </div>
-
     </nav>
 
-    <!-- Contenido principal -->
-    <main class="container my-4">
+    <!-- =================================================================== -->
+    <!-- CONTENIDO PRINCIPAL                                                 -->
+    <!-- =================================================================== -->
+    <main class="container my-4 flex-grow-1">
 
-        <!-- Mensajes del sistema -->
-        {% for mensaje in messages %}
+        <!-- Alertas dinámicas del sistema de mensajes de Django -->
+        {% if messages %}
+            {% for mensaje in messages %}
+                <div
+                    class="alert alert-{{ mensaje.tags }} alert-dismissible fade show"
+                    role="alert"
+                >
+                    {{ mensaje }}
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Cerrar"
+                    ></button>
+                </div>
+            {% endfor %}
+        {% endif %}
 
-            <div
-                class="alert alert-{{ mensaje.tags }} alert-dismissible fade show"
-                role="alert"
-            >
-                {{ mensaje }}
-
-                <button
-                    type="button"
-                    class="btn-close"
-                    data-bs-dismiss="alert"
-                    aria-label="Cerrar"
-                ></button>
-
-            </div>
-
-        {% endfor %}
-
-        <!-- Aquí se mostrará el contenido de cada página -->
+        <!-- Bloque donde cada plantilla hija inyectará su contenido -->
         {% block contenido %}
         {% endblock %}
 
     </main>
 
-    <!-- Pie de página -->
-    <footer class="pie-patitas text-center py-3 mt-5">
-
+    <!-- =================================================================== -->
+    <!-- PIE DE PÁGINA                                                       -->
+    <!-- =================================================================== -->
+    <footer class="pie-patitas text-center py-3 mt-auto">
         Patitas del Valle · Cali, Valle del Cauca · {% now "Y" %}
-
     </footer>
 
-    <!-- JavaScript de Bootstrap -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Scripts de Bootstrap 5.3.3 (incluye Popper) cargados de forma local -->
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+
+    <!-- Bloque opcional para scripts específicos de cada página -->
+    {% block scripts_extra %}
+    {% endblock %}
 
 </body>
 </html>
