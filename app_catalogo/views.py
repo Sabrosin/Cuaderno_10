@@ -69,18 +69,20 @@ def lista_servicios(request):
 @login_required
 @solo_administradores
 def inicializar(request):
-    """Carga datos de ejemplo y crea los roles."""
+    """Carga los datos de ejemplo del catálogo."""
 
     crear_roles()
 
     categorias = {}
 
-    for nombre, descripcion in [
+    datos_categorias = [
         ("Alimento", "Concentrados y snacks para perros y gatos"),
         ("Juguetes", "Diversión para todas las edades"),
         ("Accesorios", "Collares, correas, camas y transportadoras"),
         ("Higiene", "Shampoo, cepillos y cuidado diario"),
-    ]:
+    ]
+
+    for nombre, descripcion in datos_categorias:
         categoria, _ = Categoria.objects.get_or_create(
             nombre=nombre,
             defaults={"descripcion": descripcion}

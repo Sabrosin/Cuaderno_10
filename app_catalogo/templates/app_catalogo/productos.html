@@ -1,118 +1,158 @@
-
 {% extends 'base.html' %}
 
 {% block titulo %}Productos{% endblock %}
 
 {% block contenido %}
 
-<h1 class="h3 mb-3">Productos para su mascota</h1>
+<h1 class="h3 mb-4">Productos para su mascota</h1>
 
-<form class="row g-2 mb-4" method="get">
+{# Formulario de búsqueda y filtrado que envía parámetros por GET a la vista de lista_productos #}
+<form
+    class="row g-2 mb-4"
+    method="get"
+    action="{% url 'lista_productos' %}"
+>
 
+    {# Selector desplegable para filtrar por categoría #}
     <div class="col-md-4">
+
         <select class="form-select" name="categoria">
 
-        <option value="">Todas las categorías</option>
+            <option value="">Todas las categorías</option>
 
-        {% for categoria in categorias %}
+            {# Recorre las categorías enviadas desde la vista #}
+            {% for categoria in categorias %}
 
-        <option
-            value="{{ categoria.id }}"
-            {% if categoria_id == categoria.id|stringformat:"s" %}selected{% endif %}
-        >
-            {{ categoria.nombre }}
-        </option>
+            {# Mantiene seleccionada la categoría activa comparando ambos IDs como texto #}
+            <option
+                value="{{ categoria.id }}"
+                {% if categoria_id == categoria.id|stringformat:"s" %}
+                    selected
+                {% endif %}
+            >
+                {{ categoria.nombre }}
+            </option>
 
-        {% endfor %}
+            {% endfor %}
 
         </select>
+
     </div>
 
+    {# Campo de texto para buscar por nombre o palabra clave #}
     <div class="col-md-5">
+
         <input
-        class="form-control"
-        type="search"
-        name="q"
-        value="{{ busqueda }}"
-        placeholder="Buscar por nombre"
+            class="form-control"
+            type="search"
+            name="q"
+            value="{{ busqueda }}"
+            placeholder="Buscar producto..."
         >
+
     </div>
 
+    {# Botones para ejecutar la búsqueda o restablecer los filtros #}
     <div class="col-md-3">
+
         <button class="btn btn-success" type="submit">
-        Filtrar
+            Buscar
         </button>
 
-        <a class="btn btn-link" href="{% url 'lista_productos' %}">
-        Limpiar
+        <a
+            class="btn btn-outline-secondary"
+            href="{% url 'lista_productos' %}"
+        >
+            Limpiar
         </a>
+
     </div>
 
-    </form>
+</form>
 
-    <div class="row g-3">
+{# Cuadrícula responsiva para mostrar el catálogo de productos #}
+<div class="row g-3">
 
+    {# Recorre cada producto filtrado #}
     {% for producto in productos %}
 
     <div class="col-sm-6 col-lg-3">
 
         <div class="card tarjeta-producto h-100">
 
-        {% if producto.imagen %}
+            {# Muestra la foto del producto si existe; de lo contrario, un ícono de respaldo #}
+            {% if producto.imagen %}
 
-        <img
-            class="card-img-top imagen-producto"
-            src="{{ producto.imagen.url }}"
-            alt="{{ producto.nombre }}"
-        >
-
-        {% else %}
-
-        <div class="sin-imagen">
-            Sin imagen disponible
-        </div>
-
-        {% endif %}
-
-        <div class="card-body d-flex flex-column">
-
-            <h5 class="card-title">
-            {{ producto.nombre }}
-            </h5>
-
-            <p class="text-muted small">
-            {{ producto.categoria.nombre }}
-            </p>
-
-            <p class="card-text">
-            {{ producto.descripcion|truncatewords:15 }}
-            </p>
-
-            <p class="fw-bold text-success">
-            ${{ producto.precio|floatformat:0 }}
-            </p>
-
-            <a
-            class="btn btn-outline-success mt-auto"
-            href="{% url 'detalle_producto' producto.id %}"
+            <img
+                src="{{ producto.imagen.url }}"
+                class="card-img-top imagen-producto"
+                alt="{{ producto.nombre }}"
             >
-            Ver detalles
-            </a>
 
-        </div>
+            {% else %}
+
+            <div class="sin-imagen">
+                🐾
+            </div>
+
+            {% endif %}
+
+            {# Información principal del producto: categoría, nombre, precio y estado de inventario #}
+            <div class="card-body">
+
+                <span class="badge etiqueta mb-2">
+                    {{ producto.categoria.nombre }}
+                </span>
+
+                <h5 class="card-title">
+                    {{ producto.nombre }}
+                </h5>
+
+                {# Formatea el precio sin decimales #}
+                <p class="precio mb-2">
+                    ${{ producto.precio|floatformat:0 }}
+                </p>
+
+                {# Verifica si hay unidades disponibles en stock #}
+                {% if producto.stock > 0 %}
+
+                <small class="text-success">
+                    Disponible
+                </small>
+
+                {% else %}
+
+                <small class="text-danger">
+                    Agotado
+                </small>
+
+                {% endif %}
+
+            </div>
+
+            {# Pie de la tarjeta con el enlace a la página de detalle del producto #}
+            <div class="card-footer bg-transparent border-0">
+
+                <a
+                    class="btn btn-sm btn-success"
+                    href="{% url 'detalle_producto' producto.id %}"
+                >
+                    Ver detalle
+                </a>
+
+            </div>
 
         </div>
 
     </div>
 
+    {# Mensaje alternativo si la búsqueda no arroja resultados #}
     {% empty %}
 
     <div class="col-12">
-
-        <div class="alert alert-info">
-        No se encontraron productos.
-        </div>
-
+        <p class="text-muted">
+            No encontramos productos con esos criterios.
+        </p>
     </div>
 
     {% endfor %}

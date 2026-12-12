@@ -1,12 +1,8 @@
-
-
 from pathlib import Path
 from django.contrib.messages import constants as mensajes
 
 
-
 BASE_DIR = Path(__file__).resolve().parent.parent
-
 
 
 SECRET_KEY = 'django-insecure-55z21d+lpa5od$)3n6aa5+u$c=lf6e*4o$qoyf)-%-e2$p!f8s'
@@ -29,13 +25,12 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     
-# app añadidas
+    # apps añadidas
     'app_agenda',
     'app_catalogo',
     'app_pedidos',
     'app_usuarios',
 ]
-
 
 
 MIDDLEWARE = [
@@ -69,7 +64,7 @@ WSGI_APPLICATION = 'pr_patitas_del_valle.wsgi.application'
 
 
 # Database
-# https://docs.djangoproject.com/en/5.2/ref/settings/#databases
+# https://djangoproject.com
 
 DATABASES = {
     'default': {
@@ -80,7 +75,7 @@ DATABASES = {
 
 
 # Password validation
-# https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
+# https://djangoproject.com
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -99,7 +94,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 
 # Internationalization
-# https://docs.djangoproject.com/en/5.2/topics/i18n/
+# https://djangoproject.com
 
 LANGUAGE_CODE = 'es-co'
 
@@ -111,17 +106,19 @@ USE_TZ = True
 
 
 # Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/5.2/howto/static-files/
+# https://djangoproject.com
 
 STATIC_URL = 'static/'
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+]
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-STATICFILES_DIRS = [BASE_DIR / "static"]
-
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
 
 JAZZMIN_SETTINGS = {
     "site_title": "Patitas del Valle",
@@ -142,3 +139,5 @@ LOGIN_URL = "/usuarios/login/"
 
 # Duración de la sesión: 7 días.
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 7
+
+USE_THOUSAND_SEPARATOR = True

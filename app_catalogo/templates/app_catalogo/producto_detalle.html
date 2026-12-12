@@ -12,15 +12,15 @@
         {% if producto.imagen %}
 
         <img
-        src="{{ producto.imagen.url }}"
-        class="img-fluid rounded"
-        alt="{{ producto.nombre }}"
+            src="{{ producto.imagen.url }}"
+            class="img-fluid rounded"
+            alt="{{ producto.nombre }}"
         >
 
         {% else %}
 
         <div class="sin-imagen rounded">
-        Sin imagen disponible
+            🐾
         </div>
 
         {% endif %}
@@ -29,47 +29,48 @@
 
     <div class="col-md-7">
 
-        <h1 class="h3">{{ producto.nombre }}</h1>
+        <span class="badge etiqueta mb-2">
+            {{ producto.categoria.nombre }}
+        </span>
 
-        <p class="text-muted">
-        Categoría: {{ producto.categoria.nombre }}
+        <h1 class="h3">
+            {{ producto.nombre }}
+        </h1>
+
+        <p class="precio fs-4">
+            ${{ producto.precio|floatformat:0 }}
         </p>
 
         <p>{{ producto.descripcion }}</p>
 
-        <h3 class="text-success">
-        ${{ producto.precio|floatformat:0 }}
-        </h3>
-
-        <p>
-        <strong>Unidades disponibles:</strong>
-        {{ producto.stock }}
-        </p>
-
         {% if producto.stock > 0 %}
 
-        <span class="badge text-bg-success">
-        Disponible
-        </span>
+            <p class="text-success">
+                Unidades disponibles: {{ producto.stock }}
+            </p>
+
+            {% if producto.stock < 5 %}
+            <div class="alert alert-warning">
+                ¡Quedan pocas unidades!
+            </div>
+            {% endif %}
+
+            {# formulario-carrito #}
 
         {% else %}
 
-        <span class="badge text-bg-danger">
-        Agotado
-        </span>
+            <p class="text-danger fw-bold">
+                Producto agotado por el momento.
+            </p>
 
         {% endif %}
 
-        <div class="mt-4">
-
         <a
-            class="btn btn-outline-success"
+            class="btn btn-outline-success mt-3"
             href="{% url 'lista_productos' %}"
         >
             Volver al catálogo
         </a>
-
-        </div>
 
     </div>
 
