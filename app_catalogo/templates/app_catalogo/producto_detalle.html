@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 
 {% block titulo %}{{ producto.nombre }}{% endblock %}
@@ -56,6 +55,32 @@
             {% endif %}
 
             {# formulario-carrito #}
+            <form
+                method="post"
+                action="{% url 'agregar_al_carrito' producto.id %}"
+                class="d-flex gap-2"
+                style="max-width: 280px;"
+            >
+
+                {% csrf_token %}
+
+                <input
+                    class="form-control"
+                    type="number"
+                    name="cantidad"
+                    value="1"
+                    min="1"
+                    max="{{ producto.stock }}"
+                >
+
+                <button
+                    class="btn btn-success"
+                    type="submit"
+                >
+                    Agregar al carrito
+                </button>
+
+            </form>
 
         {% else %}
 
