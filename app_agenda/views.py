@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from app_catalogo.models import Servicio
 from app_usuarios.models import Mascota
@@ -167,3 +168,41 @@ def mis_citas(request):
         "app_agenda/mis_citas.html",
         {"citas": citas}
     )
+    
+    
+# Permite cancelar una cita únicamente mediante una solicitud POST.
+@login_required
+@require_POST
+def cancelar_cita(request, id):
+
+    # Busca la cita por su identificador y verifica que pertenezca
+    # al usuario que inició sesión. Si no existe o pertenece a otro,
+    # Django devuelve un error 404.
+    cita = get_object_or_404(
+        Cita,
+        id=id,
+        cliente=request.user
+    )
+
+    # Solamente se pueden cancelar citas solicitadas o confirmadas.
+    if cita.estado in ("SOLICITADA", "CONFIRMADA"):
+
+        # Cambia el estado sin eliminar el registro de la base de datos.
+        cita.estado = "CANCELADA"
+
+        # Actualiza únicamente el campo estado.
+        cita.save(update_fields=["estado"])
+
+        # Informa al usuario que la cancelación fue realizada.
+        messages.info(request, "La cita fue cancelada.")
+
+    else:
+
+        # Evita cancelar citas realizadas o que ya estaban canceladas.
+        messages.error(
+            request,
+            "Esta cita ya no se puede cancelar."
+        )
+
+    # Regresa al listado de citas del usuario.
+    return redirect("mis_citas")

@@ -1,3 +1,4 @@
+
 {% extends 'base.html' %}
 
 {% block titulo %}Mis citas{% endblock %}
@@ -21,6 +22,7 @@
                 <th>Mascota</th>
                 <th>Fecha y hora</th>
                 <th>Estado</th>
+                <th>Acciones</th>
             </tr>
 
         </thead>
@@ -31,22 +33,48 @@
 
             <tr>
 
-                <td>
-                    {{ cita.servicio.nombre }}
-                </td>
+                <td>{{ cita.servicio.nombre }}</td>
 
-                <td>
-                    {{ cita.mascota.nombre }}
-                </td>
+                <td>{{ cita.mascota.nombre }}</td>
 
-                <td>
-                    {{ cita.fecha_hora|date:"d/m/Y H:i" }}
-                </td>
+                <td>{{ cita.fecha_hora|date:"d/m/Y H:i" }}</td>
 
                 <td>
                     <span class="badge etiqueta">
                         {{ cita.get_estado_display }}
                     </span>
+                </td>
+
+                <td>
+
+                    {# Solo permite cancelar citas solicitadas o confirmadas. #}
+                    {% if cita.estado == "SOLICITADA" or cita.estado == "CONFIRMADA" %}
+
+                        {# Envía la solicitud POST a la vista que cancela la cita. #}
+                        <form
+                            method="post"
+                            action="{% url 'cancelar_cita' cita.id %}"
+                        >
+
+                            {# Protege el formulario contra solicitudes CSRF. #}
+                            {% csrf_token %}
+
+                            <button
+                                class="btn btn-sm btn-outline-danger"
+                                type="submit"
+                            >
+                                Cancelar
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        {# No ofrece acciones para citas realizadas o canceladas. #}
+                        <span class="text-muted">—</span>
+
+                    {% endif %}
+
                 </td>
 
             </tr>
