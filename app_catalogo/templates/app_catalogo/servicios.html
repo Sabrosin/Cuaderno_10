@@ -1,38 +1,51 @@
-
+{# Hereda la estructura general (barra de navegación, estilos y pie de página) desde base.html #}
 {% extends 'base.html' %}
 
+{# Define el título que aparecerá en la pestaña del navegador #}
 {% block titulo %}Servicios{% endblock %}
 
+{# Inicia el bloque de contenido principal que se insertará dentro de base.html #}
 {% block contenido %}
 
+{# Título principal de la página #}
 <h1 class="h3 mb-3">Servicios para mascotas</h1>
 
+{# Texto informativo con el horario de atención #}
 <p class="text-muted">
     Atendemos de lunes a sábado, de 8:00 a.m. a 5:00 p.m.
 </p>
 
+{# Fila de Bootstrap con espacio uniforme (g-3) entre las tarjetas #}
 <div class="row g-3">
 
+    {# Recorre la lista de servicios enviada desde la vista de Django #}
     {% for servicio in servicios %}
 
+    {# Columna responsiva: ocupa mitad de pantalla en tabletas (md-6) y un tercio en PC (lg-4) #}
     <div class="col-md-6 col-lg-4">
 
+        {# Tarjeta de Bootstrap con clase personalizada y altura completa (h-100) para alinear todas igual #}
         <div class="card tarjeta-servicio h-100">
 
+            {# Cuerpo principal de la tarjeta #}
             <div class="card-body">
 
+                {# Etiqueta que muestra el texto legible de un campo con opciones (choices) en el modelo #}
                 <span class="badge etiqueta mb-2">
                     {{ servicio.get_tipo_display }}
                 </span>
 
+                {# Nombre del servicio #}
                 <h5 class="card-title">
                     {{ servicio.nombre }}
                 </h5>
 
+                {# Descripción detallada del servicio #}
                 <p class="card-text">
                     {{ servicio.descripcion }}
                 </p>
 
+                {# Precio formateado sin decimales (floatformat:0) junto a la duración en minutos #}
                 <p class="mb-1">
                     <span class="precio">
                         ${{ servicio.precio|floatformat:0 }}
@@ -43,20 +56,34 @@
 
             </div>
 
-            {# boton-agendar #}
+            {# Pie de la tarjeta sin fondo ni borde superior para mantener el botón alineado abajo #}
+            <div class="card-footer bg-transparent border-0">
+
+                {# Enlace con estilo de botón verde que lleva a la ruta 'agendar' pasando el ID del servicio #}
+                <a
+                    class="btn btn-sm btn-success"
+                    href="{% url 'agendar' servicio.id %}"
+                >
+                    Agendar cita
+                </a>
+
+            </div>
 
         </div>
 
     </div>
 
+    {# Bloque que se muestra automáticamente si la lista 'servicios' está vacía #}
     {% empty %}
 
     <p class="text-muted">
         Aún no hay servicios disponibles.
     </p>
 
+    {# Cierra el bucle for #}
     {% endfor %}
 
 </div>
 
+{# Cierra el bloque de contenido principal #}
 {% endblock %}

@@ -1,3 +1,4 @@
+{# Carga la etiqueta 'static' de Django para poder enlazar archivos locales (CSS, imágenes, JS) #}
 {% load static %}
 
 <!DOCTYPE html>
@@ -13,13 +14,13 @@
         {% block titulo %}Inicio{% endblock %} | Patitas del Valle
     </title>
 
-    <!-- Bootstrap -->
+    {# Carga Bootstrap 5.3.3 desde jsDelivr para aplicar los estilos y componentes visuales. #}
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
         rel="stylesheet"
     >
 
-    <!-- CSS propio -->
+    {# Estilos propios #}
     <link
         href="{% static 'css/patitas.css' %}"
         rel="stylesheet"
@@ -29,12 +30,12 @@
 
 <body>
 
-    <!-- BARRA DE NAVEGACIÓN -->
+    {# Barra de navegación superior responsiva con clases de Bootstrap y estilo propio #}
     <nav class="navbar navbar-expand-lg navbar-dark barra-patitas">
 
         <div class="container">
 
-            <!-- LOGO Y NOMBRE -->
+            {# Enlace principal con el logo y el nombre de la tienda que redirige a la ruta 'inicio' #}
             <a
                 class="navbar-brand d-flex align-items-center"
                 href="{% url 'inicio' %}"
@@ -50,7 +51,7 @@
 
             </a>
 
-            <!-- BOTÓN PARA MENÚ RESPONSIVE -->
+            {# Botón hamburguesa que despliega el menú en pantallas pequeñas (móviles/tablets) #}
             <button
                 class="navbar-toggler"
                 type="button"
@@ -65,38 +66,32 @@
 
             </button>
 
-            <!-- CONTENIDO DEL MENÚ -->
+            {# Contenedor colapsable con los enlaces de navegación #}
             <div class="collapse navbar-collapse" id="menu">
 
-                <!-- OPCIONES PRINCIPALES -->
+                {# Lista de enlaces principales alineada a la izquierda (me-auto) #}
                 <ul class="navbar-nav me-auto">
 
                     <li class="nav-item">
-
                         <a class="nav-link" href="{% url 'inicio' %}">
                             Inicio
                         </a>
-
                     </li>
 
                     <li class="nav-item">
-
                         <a class="nav-link" href="{% url 'lista_productos' %}">
                             Productos
                         </a>
-
                     </li>
 
                     <li class="nav-item">
-
                         <a class="nav-link" href="{% url 'lista_servicios' %}">
                             Servicios
                         </a>
-
                     </li>
 
+                    {# Enlace al carrito con insignia que muestra la cantidad de artículos desde el context processor #}
                     <li class="nav-item">
-
                         <a class="nav-link" href="{% url 'ver_carrito' %}">
 
                             🛒 Carrito
@@ -106,59 +101,56 @@
                             </span>
 
                         </a>
-
                     </li>
 
-                    <!-- OPCIONES EXCLUSIVAS DEL ADMINISTRADOR -->
+                    {# Verifica si el usuario tiene permiso de editar productos para mostrar opciones de administrador #}
                     {% if perms.app_catalogo.change_producto %}
 
                     <li class="nav-item">
-
                         <a class="nav-link" href="{% url 'admin:index' %}">
                             Administración
                         </a>
-
                     </li>
 
                     <li class="nav-item">
-
                         <a class="nav-link" href="{% url 'inicializar' %}">
                             Cargar datos de ejemplo
                         </a>
-
                     </li>
 
                     {% endif %}
 
                 </ul>
 
-                <!-- OPCIONES DEL USUARIO -->
+                {# Lista de opciones de cuenta de usuario alineada a la derecha (ms-auto) #}
                 <ul class="navbar-nav ms-auto align-items-lg-center">
 
+                    {# Muestra estas opciones únicamente si el usuario inició sesión #}
                     {% if user.is_authenticated %}
 
-                    <!-- MIS PEDIDOS -->
                     <li class="nav-item">
-
                         <a class="nav-link" href="{% url 'mis_pedidos' %}">
                             Mis pedidos
                         </a>
-
                     </li>
 
-                    <!-- PERFIL -->
                     <li class="nav-item">
+                        <a class="nav-link" href="{% url 'mis_citas' %}">
+                            Mis citas
+                        </a>
+                    </li>
 
+                    {# Muestra el nombre del usuario o, si está vacío, su nombre de usuario (username) #}
+                    <li class="nav-item">
                         <a class="nav-link" href="{% url 'perfil' %}">
 
                             👤
                             {{ user.first_name|default:user.username }}
 
                         </a>
-
                     </li>
 
-                    <!-- CERRAR SESIÓN -->
+                    {# Formulario POST con token CSRF para cerrar sesión de forma segura #}
                     <li class="nav-item">
 
                         <form
@@ -180,27 +172,22 @@
 
                     </li>
 
+                    {# Si el usuario NO ha iniciado sesión, muestra los enlaces de ingreso y registro #}
                     {% else %}
 
-                    <!-- INGRESAR -->
                     <li class="nav-item">
-
                         <a class="nav-link" href="{% url 'login' %}">
                             Ingresar
                         </a>
-
                     </li>
 
-                    <!-- REGISTRARSE -->
                     <li class="nav-item">
-
                         <a
                             class="btn btn-sm btn-light ms-lg-2"
                             href="{% url 'registro' %}"
                         >
                             Crear cuenta
                         </a>
-
                     </li>
 
                     {% endif %}
@@ -214,10 +201,10 @@
     </nav>
 
 
-    <!-- CONTENIDO PRINCIPAL -->
+    {# Contenedor principal del cuerpo de la página #}
     <main class="container my-4">
 
-        <!-- MENSAJES DE DJANGO -->
+        {# Recorre y muestra las alertas o notificaciones enviadas desde las vistas de Django #}
         {% for mensaje in messages %}
 
         <div
@@ -227,6 +214,7 @@
 
             {{ mensaje }}
 
+            {# Botón para cerrar la notificación manualmente #}
             <button
                 type="button"
                 class="btn-close"
@@ -238,7 +226,7 @@
 
         {% endfor %}
 
-        <!-- CONTENIDO DE CADA PÁGINA -->
+        {# Espacio reservado donde las plantillas hijas inyectan su contenido específico #}
         {% block contenido %}
 
         {% endblock %}
@@ -246,7 +234,7 @@
     </main>
 
 
-    <!-- PIE DE PÁGINA -->
+    {# Pie de página institucional de la aplicación #}
     <footer class="pie-patitas text-center py-3 mt-5">
 
         Patitas del Valle · Cali, Valle del Cauca · Proyecto didáctico SENA
@@ -254,7 +242,7 @@
     </footer>
 
 
-    <!-- JAVASCRIPT DE BOOTSTRAP -->
+    {# Carga el JavaScript de Bootstrap desde jsDelivr para habilitar el menú desplegable y otros componentes. #}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
