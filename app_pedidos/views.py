@@ -9,6 +9,7 @@ from app_usuarios.models import Perfil
 
 from . import carrito
 from .models import DetallePedido, Pedido
+from app_usuarios.permisos import es_administrador
 
 
 def ver_carrito(request):
@@ -260,12 +261,13 @@ def confirmar_pedido(request):
                 f"¡Gracias por su compra! "
                 f"Su pedido #{pedido.id} fue registrado."
             )
-
+            
             return redirect(
                 "detalle_pedido",
                 id=pedido.id
             )
-
+            
+            
     # Datos que enviamos a la plantilla.
     contexto = {
         "items": items,
@@ -279,4 +281,43 @@ def confirmar_pedido(request):
         request,
         "app_pedidos/confirmar.html",
         contexto
+    )
+    
+    
+@login_required
+def mis_pedidos(request):
+
+    pedidos = Pedido.objects.filter(
+        cliente=request.user
+    ).order_by("-creado_en")
+
+    return render(
+        request,
+        "app_pedidos/mis_pedidos.html",
+        {"pedidos": pedidos}
+    )
+    
+    
+@login_required
+def detalle_pedido(request, id):
+
+    if es_administrador(request.user):
+
+        pedido = get_object_or_404(
+            Pedido,
+            id=id
+        )
+
+    else:
+
+        pedido = get_object_or_404(
+            Pedido,
+            id=id,
+            cliente=request.user
+        )
+
+    return render(
+        request,
+        "app_pedidos/pedido_detalle.html",
+        {"pedido": pedido}
     )

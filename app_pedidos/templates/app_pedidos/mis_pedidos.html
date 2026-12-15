@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Mis pedidos{% endblock %}
+
+{% block contenido %}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">Mis pedidos</h2>
+
+    {% if pedidos %}
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-hover align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Número</th>
+                        <th>Fecha</th>
+                        <th>Estado</th>
+                        <th>Método de pago</th>
+                        <th>Total</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for pedido in pedidos %}
+
+                    <tr>
+                        <td>#{{ pedido.id }}</td>
+
+                        <td>
+                            {{ pedido.creado_en|date:"d/m/Y H:i" }}
+                        </td>
+
+                        <td>
+                            {{ pedido.estado }}
+                        </td>
+
+                        <td>
+                            {{ pedido.metodo_pago }}
+                        </td>
+
+                        <td>
+                            ${{ pedido.total|floatformat:0 }}
+                        </td>
+
+                        <td>
+                            <a
+                                href="{% url 'detalle_pedido' pedido.id %}"
+                                class="btn btn-sm btn-outline-success"
+                            >
+                                Ver detalle
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="alert alert-info">
+            Todavía no tienes pedidos registrados.
+        </div>
+
+        <a href="{% url 'lista_productos' %}" class="btn btn-primary">
+            Ver productos
+        </a>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
