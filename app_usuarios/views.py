@@ -12,6 +12,7 @@ from .models import Mascota, Perfil
 from .permisos import crear_roles
 
 
+
 CAMPOS_REGISTRO = (
     "username",
     "first_name",
@@ -21,6 +22,7 @@ CAMPOS_REGISTRO = (
     "direccion",
     "barrio",
 )
+
 
 
 def validar_registro(datos, password, password2):
@@ -133,6 +135,7 @@ def registro(request):
             "datos": datos,
         }
     )
+
 
 
 @never_cache

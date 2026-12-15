@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Confirmar pedido{% endblock %}
+
+{% block contenido %}
+
+<h1 class="h3 mb-4">Confirmar pedido</h1>
+
+{% if errores %}
+    <div class="alert alert-danger">
+        <p class="fw-bold">No se pudo confirmar el pedido:</p>
+
+        <ul class="mb-0">
+            {% for error in errores %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
+
+<div class="row g-4">
+
+    <!-- Resumen de la compra -->
+    <div class="col-md-6">
+
+        <h2 class="h5">Resumen de productos</h2>
+
+        <ul class="list-group mb-3">
+
+            {% for item in items %}
+
+                <li class="list-group-item d-flex justify-content-between">
+
+                    <span>
+                        {{ item.cantidad }} × {{ item.producto.nombre }}
+                    </span>
+
+                    <span>
+                        ${{ item.subtotal|floatformat:0 }}
+                    </span>
+
+                </li>
+
+            {% endfor %}
+
+            <li class="list-group-item d-flex justify-content-between fw-bold">
+
+                <span>Total</span>
+
+                <span>
+                    ${{ total|floatformat:0 }}
+                </span>
+
+            </li>
+
+        </ul>
+
+        <a href="{% url 'ver_carrito' %}" class="btn btn-outline-secondary">
+            Volver al carrito
+        </a>
+
+    </div>
+
+    <!-- Formulario de entrega -->
+    <div class="col-md-6">
+
+        <h2 class="h5">Datos de entrega</h2>
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            <div class="mb-3">
+
+                <label
+                    for="direccion_entrega"
+                    class="form-label"
+                >
+                    Dirección de entrega
+                </label>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    id="direccion_entrega"
+                    name="direccion_entrega"
+                    value="{{ datos.direccion_entrega }}"
+                    required
+                >
+
+            </div>
+
+            <div class="mb-3">
+
+                <label
+                    for="metodo_pago"
+                    class="form-label"
+                >
+                    Método de pago
+                </label>
+
+                <select
+                    class="form-select"
+                    id="metodo_pago"
+                    name="metodo_pago"
+                    required
+                >
+
+                    {% for codigo, nombre in metodos_pago %}
+
+                        <option
+                            value="{{ codigo }}"
+                            {% if datos.metodo_pago == codigo %}selected{% endif %}
+                        >
+                            {{ nombre }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label
+                    for="notas"
+                    class="form-label"
+                >
+                    Notas para la entrega (opcional)
+                </label>
+
+                <textarea
+                    class="form-control"
+                    id="notas"
+                    name="notas"
+                    rows="3"
+                >{{ datos.notas }}</textarea>
+
+            </div>
+
+            <button
+                type="submit"
+                class="btn btn-success w-100"
+            >
+                Realizar pedido
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

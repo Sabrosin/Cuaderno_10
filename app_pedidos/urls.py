@@ -33,4 +33,10 @@ urlpatterns = [
         views.vaciar_carrito,
         name="vaciar_carrito"
     ),
+    
+    path(
+    "confirmar/",
+    views.confirmar_pedido,
+    name="confirmar_pedido"
+    ),
 ]
