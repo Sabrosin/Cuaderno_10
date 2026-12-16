@@ -1,15 +1,21 @@
+{# Hereda la estructura principal (barra de navegación, estilos, pie de página) desde base.html #}
 {% extends 'base.html' %}
 
+{# Define el título que aparecerá en la pestaña del navegador #}
 {% block titulo %}Iniciar sesión{% endblock %}
 
+{# Inicia el bloque de contenido principal de la página #}
 {% block contenido %}
 
+{# Centra el formulario horizontalmente en la pantalla usando el sistema de grillas de Bootstrap #}
 <div class="row justify-content-center">
 
+    {# Limita el ancho del formulario a 5 columnas en pantallas medianas o grandes #}
     <div class="col-md-5">
 
         <h1 class="h3 mb-3">Iniciar sesión</h1>
 
+        {# Muestra una alerta roja si la vista envió un mensaje de error (ej. credenciales incorrectas) #}
         {% if error %}
 
             <div class="alert alert-danger" role="alert">
@@ -18,16 +24,20 @@
 
         {% endif %}
 
+        {# Formulario de inicio de sesión enviado de forma segura mediante el método POST #}
         <form method="post">
 
+            {# Token de seguridad obligatorio en Django para proteger contra ataques CSRF #}
             {% csrf_token %}
 
+            {# Campo oculto que guarda la URL a la que el usuario intentaba entrar antes de iniciar sesión #}
             <input
                 type="hidden"
                 name="next"
                 value="{{ siguiente }}"
             >
 
+            {# Grupo de campo para el nombre de usuario #}
             <div class="mb-3">
 
                 <label class="form-label" for="username">
@@ -45,6 +55,7 @@
 
             </div>
 
+            {# Grupo de campo para la contraseña #}
             <div class="mb-3">
 
                 <label class="form-label" for="password">
@@ -61,10 +72,21 @@
 
             </div>
 
+            {# Enlace para iniciar la recuperación de contraseña. #}
+            <div class="mb-3 text-end">
+
+                <a href="{% url 'password_reset' %}">
+                    ¿Olvidaste tu contraseña?
+                </a>
+
+            </div>
+
+            {# Botón principal para enviar los datos e iniciar sesión #}
             <button class="btn btn-success" type="submit">
                 Entrar
             </button>
 
+            {# Enlace secundario para redirigir a usuarios nuevos al formulario de registro #}
             <a class="btn btn-link" href="{% url 'registro' %}">
                 Crear cuenta
             </a>

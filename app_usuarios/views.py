@@ -12,7 +12,6 @@ from .models import Mascota, Perfil
 from .permisos import crear_roles
 
 
-
 CAMPOS_REGISTRO = (
     "username",
     "first_name",
@@ -22,7 +21,6 @@ CAMPOS_REGISTRO = (
     "direccion",
     "barrio",
 )
-
 
 
 def validar_registro(datos, password, password2):
@@ -55,8 +53,19 @@ def validar_registro(datos, password, password2):
             "Ya existe una cuenta con ese correo electrónico."
         )
 
-    if datos["telefono"] and not datos["telefono"].isdigit():
-        errores.append("El teléfono debe contener solo números.")
+    # Si el usuario proporciona un teléfono, valida que contenga solo números.
+    if datos["telefono"]:
+
+        if not datos["telefono"].isdigit():
+            errores.append(
+                "El teléfono debe contener solo números."
+            )
+
+        # Comprueba que el celular colombiano tenga exactamente 10 dígitos.
+        elif len(datos["telefono"]) != 10:
+            errores.append(
+                "El teléfono debe contener exactamente 10 dígitos."
+            )
 
     if password != password2:
         errores.append("Las contraseñas no coinciden.")
@@ -137,7 +146,6 @@ def registro(request):
     )
 
 
-
 @never_cache
 def iniciar_sesion(request):
 
@@ -205,6 +213,7 @@ def cerrar_sesion(request):
 
     return redirect("inicio")
 
+
 @never_cache
 @login_required
 def perfil(request):
@@ -224,8 +233,8 @@ def perfil(request):
             "mascotas": mascotas,
         }
     )
-    
-    
+
+
 @never_cache
 @login_required
 def nueva_mascota(request):
@@ -285,4 +294,3 @@ def nueva_mascota(request):
             "especies": Mascota.ESPECIES,
         },
     )
-    
