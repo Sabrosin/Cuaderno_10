@@ -1,28 +1,60 @@
 
+# Permite construir rutas de archivos y carpetas.
 import os
 from pathlib import Path
-
 from django.contrib.messages import constants as mensajes
+
+# Permite leer la cadena de conexión de la base de datos.
+import dj_database_url
 
 
 # Obtiene la ruta absoluta de la carpeta principal del proyecto.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Lee la clave secreta desde una variable de entorno.
-# El valor alternativo es únicamente para desarrollo local.
+# Lee la clave secreta desde el entorno del servidor.
+# Si no existe, utiliza esta clave únicamente en desarrollo local.
 SECRET_KEY = os.environ.get(
-    "DJANGO_SECRET_KEY",
-    "django-insecure-clave-temporal-solo-desarrollo"
+    "SECRET_KEY",
+    "django-insecure-patitas-desarrollo-local-no-usar-en-produccion-2026"
 )
 
 
-# Activa el modo de desarrollo para mostrar errores y servir archivos estáticos.
-DEBUG = True
+# En el computador se utiliza DEBUG=True.
+# En Render se establecerá DEBUG=False mediante una variable de entorno.
+DEBUG = os.environ.get("DEBUG", "True") == "True"
 
+# Evita arrancar en producción si no se configuró una clave secreta.
+if not DEBUG and "SECRET_KEY" not in os.environ:
+    raise RuntimeError(
+        "Falta la variable de entorno SECRET_KEY en el servidor."
+    )
 
-# Permite ejecutar el proyecto en el computador local.
+# Lista de dominios autorizados para acceder al proyecto.
 ALLOWED_HOSTS = []
+
+# Render proporciona automáticamente el dominio del servicio.
+RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+
+if RENDER_EXTERNAL_HOSTNAME:
+    # Permite que Django acepte las solicitudes del dominio publicado.
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+    # Autoriza las solicitudes HTTPS procedentes del dominio de Render.
+    CSRF_TRUSTED_ORIGINS = [
+        f"https://{RENDER_EXTERNAL_HOSTNAME}"
+    ]
+
+    # Indica a Django que Render recibe HTTPS aunque internamente
+    # el servidor de aplicación pueda comunicarse mediante HTTP.
+    SECURE_PROXY_SSL_HEADER = (
+        "HTTP_X_FORWARDED_PROTO",
+        "https"
+    )
+
+    # Protege las cookies de sesión y CSRF mediante HTTPS.
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 
 # =========================================
@@ -58,6 +90,9 @@ MIDDLEWARE = [
 
     # Proporciona seguridad básica en las solicitudes.
     'django.middleware.security.SecurityMiddleware',
+
+    # Permite que Django sirva los archivos estáticos (CSS, JS, imágenes) directamente en producción
+    "whitenoise.middleware.WhiteNoiseMiddleware",
 
     # Administra las sesiones de los usuarios.
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -124,16 +159,14 @@ WSGI_APPLICATION = 'pr_patitas_del_valle.wsgi.application'
 # BASE DE DATOS
 # =========================================
 
+# Si existe DATABASE_URL, Django utilizará la base PostgreSQL de Neon.
+# Si no existe, continuará utilizando SQLite en el computador.
 DATABASES = {
-
-    'default': {
-
-        # Utiliza SQLite como motor de base de datos.
-        'ENGINE': 'django.db.backends.sqlite3',
-
-        # Ubicación del archivo de base de datos.
-        'NAME': BASE_DIR / 'db.sqlite3',
-    },
+    "default": dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=300,
+        conn_health_checks=True,
+    )
 }
 
 
@@ -183,30 +216,38 @@ USE_TZ = True
 
 
 # =========================================
-# ARCHIVOS ESTÁTICOS
+# ARCHIVOS ESTÁTICOS Y MULTIMEDIA
 # =========================================
 
-# Dirección desde la cual el navegador solicita los archivos estáticos.
-STATIC_URL = '/static/'
+# URL desde la que se entregan los archivos estáticos.
+STATIC_URL = "/static/"
 
-# Carpeta donde se encuentran CSS, JavaScript e imágenes propias.
+# Carpeta que contiene nuestros archivos propios:
+# CSS, logos y otros recursos del diseño.
 STATICFILES_DIRS = [
-    BASE_DIR / 'static',
+    BASE_DIR / "static"
 ]
 
-# Carpeta de destino para recopilar los archivos estáticos en producción.
-STATIC_ROOT = BASE_DIR / 'staticfiles'
+# Configuración de imágenes y archivos que suben los usuarios.
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
 
+# Configuración que solamente se activa en producción.
+if not DEBUG:
 
-# =========================================
-# ARCHIVOS MULTIMEDIA
-# =========================================
+    # Carpeta donde collectstatic reúne los archivos estáticos.
+    STATIC_ROOT = BASE_DIR / "staticfiles"
 
-# Dirección utilizada para acceder a imágenes y otros archivos multimedia.
-MEDIA_URL = '/media/'
-
-# Carpeta donde se guardan los archivos subidos por los usuarios.
-MEDIA_ROOT = BASE_DIR / 'media'
+    # Configuración de almacenamiento de archivos.
+    # WhiteNoise se encarga de entregar los archivos estáticos.
+    STORAGES = {
+        "default": {
+            "BACKEND": "django.core.files.storage.FileSystemStorage"
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        },
+    }
 
 
 # =========================================
@@ -277,4 +318,3 @@ SESSION_COOKIE_AGE = 60 * 60 * 24 * 7
 # Durante el desarrollo, muestra los correos de recuperación
 # directamente en la terminal donde se ejecuta runserver.
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-
